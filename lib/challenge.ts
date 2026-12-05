@@ -5,7 +5,7 @@ import { relVol, sma } from './indicators';
 import { v1Outcomes, v2Outcomes } from './trade';
 import { ALPACA_START, Daily, alpacaDaily, alpacaIntraday, hasAlpaca, yahooSeries } from './data';
 import sp500 from '@/data/sp500.json';
-import set100 from '@/data/set100.json';
+import thTop100 from '@/data/th-top100.json';
 import earnings from '@/data/earnings-us.json';
 
 export type MarketChoice = 'US' | 'TH' | 'BOTH';
@@ -18,7 +18,8 @@ const VISIBLE_DAILY = 63; // ~3 months
 const VISIBLE_SESSIONS = 3;
 const REG_SLOTS: Record<Market, number> = { US: 39, TH: 28 };
 const OPEN_MIN: Record<Market, number> = { US: 570, TH: 600 };
-const MIN_ADV = 1_000_000;
+const MIN_ADV = 1_000_000; // US: shares/day
+const MIN_TH_VALUE = [1_000_000, 500_000]; // TH: THB/day; drop to 500k if 1M keeps failing
 const EARNINGS = earnings as Record<string, string[]>;
 
 // ---------- token: the pick travels to the browser encrypted, so ticker/date stay hidden ----------
@@ -59,14 +60,15 @@ async function load(p: Pick): Promise<Loaded> {
 
 const random = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 const nameOf = (m: Market, s: string, fallback?: string) =>
-  (m === 'US' ? sp500.find((x) => x.symbol === s)?.name : undefined) ?? fallback ?? s;
+  (m === 'US' ? sp500 : thTop100).find((x) => x.symbol === s)?.name ?? fallback ?? s;
 
 /** Why a (symbol, Day 0) can't be used, or null if it's good. */
-function reject(m: Market, L: Loaded, d: string): string | null {
+function reject(m: Market, L: Loaded, d: string, minThValue = MIN_TH_VALUE[0]): string | null {
   const i0 = L.daily.findIndex((b) => b.date === d);
   if (i0 < 200 + VISIBLE_DAILY - 1) return 'daily history too short for SMA200';
-  const adv = L.daily.slice(i0 - 20, i0).reduce((a, b) => a + b.v, 0) / 20;
-  if (!(adv > MIN_ADV)) return 'volume filter';
+  // 20-day average as of Day -1: shares for US, traded value (shares × close) in THB for Thai.
+  const adv = L.daily.slice(i0 - 20, i0).reduce((a, b) => a + b.v * (m === 'TH' ? b.c : 1), 0) / 20;
+  if (!(adv >= (m === 'TH' ? minThValue : MIN_ADV))) return 'volume filter';
   const sessions = [...byDate(L.bars).keys()];
   const k = sessions.indexOf(d);
   if (k < VISIBLE_SESSIONS) return 'no intraday before Day 0';
@@ -92,9 +94,9 @@ function earningsDay0(daily: Daily[], iso: string): string | undefined {
   return daily.find((b) => b.date > date || (b.date === date && min < 570))?.date;
 }
 
-async function tryOnce(m: Market, earningsOnly: boolean): Promise<Pick | null> {
+async function tryOnce(m: Market, earningsOnly: boolean, minThValue: number): Promise<Pick | null> {
   const alpaca = m === 'US' && hasAlpaca();
-  const pool = m === 'US' ? sp500.map((x) => x.symbol) : set100.map((x) => x.symbol);
+  const pool = m === 'US' ? sp500.map((x) => x.symbol) : thTop100.map((x) => x.symbol);
 
   if (alpaca) {
     let s: string, d: string;
@@ -122,7 +124,7 @@ async function tryOnce(m: Market, earningsOnly: boolean): Promise<Pick | null> {
     return reject(m, L, d) ? null : { m, s, d };
   }
 
-  // Yahoo: one fetch per symbol gives every usable Day 0 in the last ~59 days.
+  // Yahoo (+ TradingView 5m for Thai): one fetch per symbol gives every usable recent Day 0.
   let s: string;
   let only: Set<string> | null = null;
   if (earningsOnly) {
@@ -140,7 +142,7 @@ async function tryOnce(m: Market, earningsOnly: boolean): Promise<Pick | null> {
 
   const L = await load({ m, s, d: '' });
   const candidates = [...byDate(L.bars).keys()].filter((d) => !only || only.has(d));
-  for (const d of candidates.sort(() => Math.random() - 0.5)) if (!reject(m, L, d)) return { m, s, d };
+  for (const d of candidates.sort(() => Math.random() - 0.5)) if (!reject(m, L, d, minThValue)) return { m, s, d };
   return null;
 }
 
@@ -148,7 +150,7 @@ export async function newChallenge(st: Settings) {
   for (let attempt = 0; attempt < 25; attempt++) {
     const m: Market = st.market === 'BOTH' ? random(['US', 'TH'] as const) : st.market;
     try {
-      const p = await tryOnce(m, st.earnings && m === 'US');
+      const p = await tryOnce(m, st.earnings && m === 'US', MIN_TH_VALUE[attempt < 15 ? 0 : 1]);
       if (p) {
         const pick = { ...p, v: st.mode };
         return { token: seal(pick), market: m, ...(await build(pick, false)) };
@@ -238,11 +240,11 @@ export async function build(p: Pick, reveal: boolean) {
   };
 }
 
-const AFTER_DAYS = 20;
+const AFTER_DAYS = 40;
 
-/** Review chart: daily bars from ~2 months before Day 0 to 20 sessions after (fewer if it's recent). */
+/** Review chart: daily bars from ~2 months before Day 0 to 40 sessions after (fewer if it's recent). */
 export async function afterChart(p: Pick) {
-  const daily = p.m === 'US' && hasAlpaca() ? await alpacaDaily(p.s, p.d, 40) : (await yahooSeries(p.m, p.s)).daily;
+  const daily = p.m === 'US' && hasAlpaca() ? await alpacaDaily(p.s, p.d, 65) : (await yahooSeries(p.m, p.s)).daily;
   const i0 = daily.findIndex((b) => b.date === p.d);
   if (i0 < 0) throw new Error('trade day not in data');
   const from = Math.max(0, i0 - 40);

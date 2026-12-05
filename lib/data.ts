@@ -82,11 +82,45 @@ export function yahooSeries(market: Market, symbol: string): Promise<Series> {
   const ysym = market === 'TH' ? `${symbol}.BK` : symbol.replace('.', '-');
   const now = hourNow();
   return cached(`y:${ysym}:${now}`, async () => {
-    const [d, i] = await Promise.all([
+    const yahoo5m = () => yahoo(ysym, '5m', now - YAHOO_INTRADAY_DAYS * day, now).then((x) => x.bars);
+    // Thai 5m: TradingView keeps ~4 months vs Yahoo's 60 days, so Day 0 can go further back.
+    const [d, intraday] = await Promise.all([
       yahoo(ysym, '1d', now - 730 * day, now - day / 2), // exclude a partial "today"
-      yahoo(ysym, '5m', now - YAHOO_INTRADAY_DAYS * day, now),
+      market === 'TH' ? tradingView(`SET:${symbol}`, '5').catch((e) => (console.warn('tv:', e.message), yahoo5m())) : yahoo5m(),
     ]);
-    return { daily: withDate(d.bars, market), intraday: i.bars, name: d.name };
+    return { daily: withDate(d.bars, market), intraday: intraday.filter((b) => b.t < now - 1800), name: d.name };
+  });
+}
+
+/**
+ * Bars from TradingView's public chart websocket (no login; unofficial, the same feed its site uses).
+ * shortcut: unofficial protocol, may break without notice; callers fall back to Yahoo.
+ */
+export function tradingView(symbol: string, resolution: string, count = 20000): Promise<Bar[]> {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket('wss://data.tradingview.com/socket.io/websocket', { headers: { Origin: 'https://www.tradingview.com' } } as never);
+    const timer = setTimeout(() => { ws.close(); reject(new Error(`tradingview timeout ${symbol}`)); }, 15000);
+    const send = (m: string, p: unknown[]) => { const s = JSON.stringify({ m, p }); ws.send(`~m~${s.length}~m~${s}`); };
+    const done = (f: () => void) => { clearTimeout(timer); ws.close(); f(); };
+    ws.onopen = () => {
+      send('set_auth_token', ['unauthorized_user_token']);
+      send('chart_create_session', ['cs_1', '']);
+      send('resolve_symbol', ['cs_1', 's1', `=${JSON.stringify({ symbol, adjustment: 'splits', session: 'regular' })}`]);
+      send('create_series', ['cs_1', 'sds_1', 's1', 's1', resolution, count, '']);
+    };
+    ws.onerror = () => done(() => reject(new Error(`tradingview socket error ${symbol}`)));
+    ws.onmessage = (e) => {
+      const raw = String(e.data);
+      for (const frame of raw.split(/~m~\d+~m~/).filter(Boolean)) {
+        if (frame.startsWith('~h~')) { ws.send(`~m~${frame.length}~m~${frame}`); continue; }
+        let msg: { m?: string; p?: [string, Record<string, { s?: { v: number[] }[] }>] };
+        try { msg = JSON.parse(frame); } catch { continue; }
+        if (msg.m === 'symbol_error' || msg.m === 'series_error' || msg.m === 'critical_error')
+          return done(() => reject(new Error(`tradingview ${msg.m} ${symbol}`)));
+        const s = msg.m === 'timescale_update' ? msg.p?.[1]?.sds_1?.s : undefined;
+        if (s) return done(() => resolve(s.map(({ v: [t, o, h, l, c, vol] }) => ({ t, o, h, l, c, v: vol ?? 0 }))));
+      }
+    };
   });
 }
 

@@ -62,7 +62,7 @@ export default function Review({ recs, onClose }: { recs: Rec[]; onClose: () => 
         <div className="review-table">
           <table>
             <thead>
-              <tr><th>#</th><th>Stock</th><th>Day 0</th><th>Call</th><th>Result</th><th>R</th><th>Day 0 %</th><th>Next 20d</th></tr>
+              <tr><th>#</th><th>Stock</th><th>Day 0</th><th>Call</th><th>Result</th><th>R</th><th>Day 0 %</th><th>Next 40d</th></tr>
             </thead>
             <tbody>
               {recs.map((x, i) => {
@@ -99,7 +99,7 @@ export default function Review({ recs, onClose }: { recs: Rec[]; onClose: () => 
             <>
               <p className="review-caption">
                 <strong>{sel.symbol}</strong> {sel.name} · Day 0 = {sel.date}
-                {selAfter.after < 20 && ` · only ${selAfter.after} sessions after Day 0 exist so far`}
+                {selAfter.after < 40 && ` · only ${selAfter.after} sessions after Day 0 exist so far`}
               </p>
               <PriceChart
                 title="Daily · Day 0 and after"

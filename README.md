@@ -25,10 +25,11 @@ Day 0 prices: open, high and low come from the regular-session 10 min bars. The 
 | --- | --- | --- |
 | US (default) | Yahoo Finance, no key | Day 0 within the last ~60 days (Yahoo only keeps 5 min bars that long). Extended-hours bars have no volume. |
 | US with Alpaca keys | Alpaca Market Data, free plan, `feed=sip`, split-adjusted | Day 0 from early 2017 to yesterday, full pre/post volume |
-| Thai (SET100) | Yahoo Finance `.BK` | Day 0 within the last ~60 days |
+| Thai (top 100 SET by market cap) | TradingView 5 min (unofficial websocket, ~4 months), Yahoo `.BK` daily; Yahoo 5 min as fallback | Day 0 within the last ~75 sessions |
 
 - 5 min bars are aggregated to 10 min on the server. Extended hours (04:00–09:30 and 16:00–20:00 ET) are shaded.
-- Universe: `data/sp500.json` and `data/set100.json` (current members, so there is survivorship bias for older dates). A stock is used only if its 20-day average daily volume before Day 0 is above 1,000,000.
+- Universe: `data/sp500.json` and `data/th-top100.json` (current members, so there is survivorship bias for older dates; refresh Thai with `node scripts/build-thai.mjs`). US: 20-day average daily volume before Day 0 above 1,000,000 shares. Thai: 20-day average traded value above 1,000,000 THB/day, relaxed to 500,000 if nothing passes after 15 tries.
+- Review shows the 40 trading days after Day 0 (fewer for recent trades).
 - Earnings days: `data/earnings-us.json`, built from SEC EDGAR 8-K Item 2.02 filings (2016 onward, ~22k events). Day 0 = first session that opens after the filing time. Refresh with `npm run build-earnings`.
 - Half days, halts and thin sessions are skipped by rerolling.
 

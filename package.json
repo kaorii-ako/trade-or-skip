@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "build-earnings": "node scripts/build-earnings.mjs"
+    "build-earnings": "node scripts/build-earnings.mjs",
+    "build-thai": "node scripts/build-thai.mjs"
   },
   "dependencies": {
     "lightweight-charts": "^5.3.0",

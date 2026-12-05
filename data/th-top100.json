@@ -1,0 +1,402 @@
+[
+ {
+  "symbol": "DELTA",
+  "name": "Delta Electronics (Thailand) Public Co. Ltd."
+ },
+ {
+  "symbol": "PTT",
+  "name": "PTT Public Co., Ltd."
+ },
+ {
+  "symbol": "ADVANC",
+  "name": "Advanced Info Service Public Co., Ltd."
+ },
+ {
+  "symbol": "GULF",
+  "name": "Gulf Development Public Company Limited"
+ },
+ {
+  "symbol": "AOT",
+  "name": "Airports of Thailand Public Co Ltd"
+ },
+ {
+  "symbol": "KTB",
+  "name": "Krung Thai Bank Public Co., Ltd."
+ },
+ {
+  "symbol": "KBANK",
+  "name": "Kasikornbank Public Co. Ltd."
+ },
+ {
+  "symbol": "PTTEP",
+  "name": "PTT Exploration & Production Plc"
+ },
+ {
+  "symbol": "SCB",
+  "name": "SCB X Public Company Limited"
+ },
+ {
+  "symbol": "CPALL",
+  "name": "CP ALL Public Company Limited"
+ },
+ {
+  "symbol": "TRUE",
+  "name": "True Corporation Public Company Limited"
+ },
+ {
+  "symbol": "BBL",
+  "name": "Bangkok Bank Public Company Limited"
+ },
+ {
+  "symbol": "BDMS",
+  "name": "Bangkok Dusit Medical Services Public Co. Ltd."
+ },
+ {
+  "symbol": "BAY",
+  "name": "Bank of Ayudhya Public Co., Ltd."
+ },
+ {
+  "symbol": "CPN",
+  "name": "Central Pattana Public Co. Ltd."
+ },
+ {
+  "symbol": "SCC",
+  "name": "Siam Cement Public Co. Ltd."
+ },
+ {
+  "symbol": "TTB",
+  "name": "TMBThanachart Bank Public Company Limited"
+ },
+ {
+  "symbol": "CRC",
+  "name": "Central Retail Corporation Public Company Limited"
+ },
+ {
+  "symbol": "PTTGC",
+  "name": "PTT Global Chemical Public Company Limited"
+ },
+ {
+  "symbol": "CPAXT",
+  "name": "CP Axtra Public Company Limited"
+ },
+ {
+  "symbol": "VAYU1",
+  "name": "Vayupak Fund 1 Class A"
+ },
+ {
+  "symbol": "OR",
+  "name": "PTT Oil and Retail Business Public Co Limited"
+ },
+ {
+  "symbol": "CPF",
+  "name": "Charoen Pokphand Foods Public Co. Ltd."
+ },
+ {
+  "symbol": "BH",
+  "name": "Bumrungrad Hospital Public Co., Ltd."
+ },
+ {
+  "symbol": "THAI",
+  "name": "Thai Airways International Public Co. Ltd."
+ },
+ {
+  "symbol": "GPSC",
+  "name": "Global Power Synergy Public Company Ltd"
+ },
+ {
+  "symbol": "TOP",
+  "name": "Thai Oil Public Co. Ltd."
+ },
+ {
+  "symbol": "MINT",
+  "name": "Minor International Public Co., Ltd."
+ },
+ {
+  "symbol": "TLI",
+  "name": "Thai Life Insurance Public Co. Ltd."
+ },
+ {
+  "symbol": "IVL",
+  "name": "Indorama Ventures Public Co. Ltd."
+ },
+ {
+  "symbol": "SCGP",
+  "name": "SCG Packaging Public Co Ltd"
+ },
+ {
+  "symbol": "BEM",
+  "name": "Bangkok Expressway and Metro Public Company Limited"
+ },
+ {
+  "symbol": "AWC",
+  "name": "Asset World Corporation Public Company Limited"
+ },
+ {
+  "symbol": "TISCO",
+  "name": "TISCO Financial Group Public Co. Ltd."
+ },
+ {
+  "symbol": "KKP",
+  "name": "Kiatnakin Phatra Bank Public Co. Ltd."
+ },
+ {
+  "symbol": "KTC",
+  "name": "KrungThai Card Public Co. Ltd."
+ },
+ {
+  "symbol": "BJC",
+  "name": "Berli Jucker Public Co. Ltd."
+ },
+ {
+  "symbol": "HMPRO",
+  "name": "Home Product Center Public Co., Ltd."
+ },
+ {
+  "symbol": "RATCH",
+  "name": "Ratch Group Public Co. Ltd."
+ },
+ {
+  "symbol": "TCAP",
+  "name": "Thanachart Capital Public Co., Ltd."
+ },
+ {
+  "symbol": "COM7",
+  "name": "Com7 Public Co. Ltd."
+ },
+ {
+  "symbol": "EGCO",
+  "name": "Electricity Generating Public Co., Ltd."
+ },
+ {
+  "symbol": "KCE",
+  "name": "KCE Electronics Public Co., Ltd."
+ },
+ {
+  "symbol": "WHA",
+  "name": "WHA Corporation Public Company Limited"
+ },
+ {
+  "symbol": "CCET",
+  "name": "Cal-Comp Electronics (Thailand) Public Co., Ltd."
+ },
+ {
+  "symbol": "CENTEL",
+  "name": "Central Plaza Hotel Public Co. Ltd."
+ },
+ {
+  "symbol": "OSP",
+  "name": "Osotspa Public Co. Ltd."
+ },
+ {
+  "symbol": "CBG",
+  "name": "Carabao Group Public Company Ltd"
+ },
+ {
+  "symbol": "TFMAMA",
+  "name": "Thai President Foods Public Company Limited"
+ },
+ {
+  "symbol": "MTC",
+  "name": "Muangthai Capital Public Co. Ltd."
+ },
+ {
+  "symbol": "BCP",
+  "name": "Bangchak Corporation Public Company Ltd"
+ },
+ {
+  "symbol": "TFG",
+  "name": "Thaifoods Group Public Co. Ltd."
+ },
+ {
+  "symbol": "SPRC",
+  "name": "Star Petroleum Refining Public Co. Ltd."
+ },
+ {
+  "symbol": "MRDIYT",
+  "name": "MR.D.I.Y. Holding (Thailand) Public Company Limited"
+ },
+ {
+  "symbol": "ITC",
+  "name": "i-Tail Corporation Public Company Limited"
+ },
+ {
+  "symbol": "BANPU",
+  "name": "Banpu Public Co. Ltd."
+ },
+ {
+  "symbol": "TU",
+  "name": "Thai Union Group Public Company Limited"
+ },
+ {
+  "symbol": "BGRIM",
+  "name": "B.Grimm Power Public Company Ltd"
+ },
+ {
+  "symbol": "CPNREIT",
+  "name": "CPN Retail Growth Leasehold REIT"
+ },
+ {
+  "symbol": "TIDLOR",
+  "name": "Tidlor Holdings Public Company Limited"
+ },
+ {
+  "symbol": "SCCC",
+  "name": "Siam City Cement Public Co., Ltd."
+ },
+ {
+  "symbol": "SPI",
+  "name": "Saha Pathana Inter-Holding Public Co. Ltd."
+ },
+ {
+  "symbol": "IRPC",
+  "name": "IRPC Public Co., Ltd."
+ },
+ {
+  "symbol": "LH",
+  "name": "Land & Houses Public Co., Ltd."
+ },
+ {
+  "symbol": "FTREIT",
+  "name": "Frasers Property Thailand Industrial Freehold & Leasehold REIT"
+ },
+ {
+  "symbol": "BTG",
+  "name": "Betagro Public Company Limited"
+ },
+ {
+  "symbol": "BKIH",
+  "name": "BKI Holdings Public Company Limited"
+ },
+ {
+  "symbol": "GUNKUL",
+  "name": "Gunkul Engineering Public Co. Ltd."
+ },
+ {
+  "symbol": "TTW",
+  "name": "TTW Public Company Limited"
+ },
+ {
+  "symbol": "WHART",
+  "name": "WHA Premium Growth Freehold and Leasehold Real Estate Investment Trust"
+ },
+ {
+  "symbol": "BA",
+  "name": "Bangkok Airways Public Co., Ltd."
+ },
+ {
+  "symbol": "GLOBAL",
+  "name": "Siam Global House Public Co., Ltd."
+ },
+ {
+  "symbol": "PLANB",
+  "name": "Plan B Media Public Company Ltd"
+ },
+ {
+  "symbol": "HANA",
+  "name": "Hana Microelectronics Public Co., Ltd."
+ },
+ {
+  "symbol": "BLA",
+  "name": "Bangkok Life Assurance Public Co., Ltd."
+ },
+ {
+  "symbol": "SAWAD",
+  "name": "Srisawad Corporation Public Company Ltd"
+ },
+ {
+  "symbol": "RCL",
+  "name": "Regional Container Lines Public Co. Ltd."
+ },
+ {
+  "symbol": "CREDIT",
+  "name": "Thai Credit Bank Public Company Limited"
+ },
+ {
+  "symbol": "TOA",
+  "name": "TOA Paint (Thailand) Public Company Limited"
+ },
+ {
+  "symbol": "MEGA",
+  "name": "Mega Lifesciences Public Co. Ltd."
+ },
+ {
+  "symbol": "AMATA",
+  "name": "Amata Corporation Public Company"
+ },
+ {
+  "symbol": "CK",
+  "name": "CH. Karnchang Public Co. Ltd."
+ },
+ {
+  "symbol": "BCH",
+  "name": "Bangkok Chain Hospital Public Co., Ltd."
+ },
+ {
+  "symbol": "AXTRART",
+  "name": "Axtra Future City Freehold & Leasehold Real Estate Investment Trust"
+ },
+ {
+  "symbol": "STA",
+  "name": "Sri Trang Agro-Industry Public Co. Ltd."
+ },
+ {
+  "symbol": "BTS",
+  "name": "BTS Group Holdings Public Co. Ltd."
+ },
+ {
+  "symbol": "MBK",
+  "name": "MBK Public Co. Ltd."
+ },
+ {
+  "symbol": "SPALI",
+  "name": "Supalai Public Co., Ltd."
+ },
+ {
+  "symbol": "AP",
+  "name": "AP (Thailand) Public Co. Ltd."
+ },
+ {
+  "symbol": "TASCO",
+  "name": "Tipco Asphalt Public Co. Ltd."
+ },
+ {
+  "symbol": "TVO",
+  "name": "Thai Vegetable Oil Public Co. Ltd."
+ },
+ {
+  "symbol": "STGT",
+  "name": "Sri Trang Gloves (Thailand) Public Co. Ltd."
+ },
+ {
+  "symbol": "RAM",
+  "name": "Ramkhamhaeng Hospital Public Co. Ltd."
+ },
+ {
+  "symbol": "SIRI",
+  "name": "Sansiri Public Co. Ltd."
+ },
+ {
+  "symbol": "WHAUP",
+  "name": "WHA Utilities and Power Public Company Limited"
+ },
+ {
+  "symbol": "LHFG",
+  "name": "LH Financial Group PCL"
+ },
+ {
+  "symbol": "STECON",
+  "name": "Stecon Group Public Company Limited"
+ },
+ {
+  "symbol": "AEONTS",
+  "name": "AEON Thana Sinsap (Thailand) Public Co. Ltd."
+ },
+ {
+  "symbol": "ICHI",
+  "name": "Ichitan Group Public Co., Ltd."
+ },
+ {
+  "symbol": "SJWD",
+  "name": "SCGJWD Logistics Public Company Limited"
+ }
+]
