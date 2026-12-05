@@ -238,6 +238,26 @@ export async function build(p: Pick, reveal: boolean) {
   };
 }
 
+const AFTER_DAYS = 20;
+
+/** Review chart: daily bars from ~2 months before Day 0 to 20 sessions after (fewer if it's recent). */
+export async function afterChart(p: Pick) {
+  const daily = p.m === 'US' && hasAlpaca() ? await alpacaDaily(p.s, p.d, 40) : (await yahooSeries(p.m, p.s)).daily;
+  const i0 = daily.findIndex((b) => b.date === p.d);
+  if (i0 < 0) throw new Error('trade day not in data');
+  const from = Math.max(0, i0 - 40);
+  const vis = daily.slice(from, i0 + AFTER_DAYS + 1);
+  const times = vis.map((_, j) => fake(from + j - i0));
+  const closes = daily.slice(0, i0 + AFTER_DAYS + 1).map((b) => b.c);
+  return {
+    candles: vis.map((b, j) => ({ time: times[j], open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v })),
+    sma: Object.fromEntries(PERIODS.map((n) => [n, line(times, sma(closes, n).slice(from))])),
+    day0: fake(0),
+    after: vis.length - (i0 - from) - 1,
+  };
+}
+
+export type AfterPayload = Awaited<ReturnType<typeof afterChart>>;
 export type ChallengePayload = Awaited<ReturnType<typeof newChallenge>>;
 export type RevealPayload = Extract<Awaited<ReturnType<typeof build>>, { symbol: string }>;
 export type ChartData = ChallengePayload['chart'];

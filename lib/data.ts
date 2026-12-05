@@ -90,11 +90,11 @@ export function yahooSeries(market: Market, symbol: string): Promise<Series> {
   });
 }
 
-export function alpacaDaily(symbol: string, around: string): Promise<Daily[]> {
+export function alpacaDaily(symbol: string, around: string, ahead = 20): Promise<Daily[]> {
   const t = Date.parse(around) / 1000;
   const start = new Date((t - 470 * day) * 1000).toISOString().slice(0, 10);
-  const end = new Date((t + 20 * day) * 1000).toISOString().slice(0, 10);
-  return cached(`ad:${symbol}:${around}`, async () => withDate(await alpacaBars(symbol, '1Day', start, end), 'US'));
+  const end = new Date((t + ahead * day) * 1000).toISOString().slice(0, 10);
+  return cached(`ad:${symbol}:${around}:${ahead}`, async () => withDate(await alpacaBars(symbol, '1Day', start, end), 'US'));
 }
 
 export function alpacaIntraday(symbol: string, fromDate: string, toDate: string): Promise<Bar[]> {

@@ -5,12 +5,14 @@ import { Rec, toCSV } from '@/lib/history';
 import { avgLossPct, avgRR, avgWinPct, equity, maxDrawdown, winRate } from '@/lib/stats';
 import { C } from './PriceChart';
 
-const pct = (x: number | null) => (x == null ? '—' : `${(x * 100).toFixed(2)}%`);
-const num = (x: number | null, d = 2) => (x == null ? '—' : x.toFixed(d));
-const mean = (a: number[]) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
-const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
+export const pct = (x: number | null) => (x == null ? '—' : `${(x * 100).toFixed(2)}%`);
+export const num = (x: number | null, d = 2) => (x == null ? '—' : x.toFixed(d));
+export const mean = (a: number[]) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+// Skips aren't scored: a call is right when that side made money on Day 0.
+export const right = (a: Rec[]) => a.filter((x) => x.ret != null && x.ret > 0).length;
+export const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
 
-function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return (
     <div className="seg" role="radiogroup" aria-label={label}>
       {options.map(([v, l]) => (
@@ -92,6 +94,12 @@ export default function Stats({ recs, onClear }: { recs: Rec[]; onClear: () => v
           <dl className="kv">
             <dt>Trades</dt><dd>{taken.length}</dd>
             <dt>Win rate</dt><dd>{pct(winRate(rs))}</dd>
+            <dt>Right / wrong</dt><dd><span className="pos">{right(taken)}</span> / <span className="neg">{taken.length - right(taken)}</span></dd>
+            {side === 'all' && (['long', 'short'] as const).map((d) => {
+              const t = taken.filter((x) => x.decision === d);
+              return [<dt key={d}>{d === 'long' ? 'Long' : 'Short'} calls right</dt>,
+                <dd key={d + 'v'}>{t.length ? `${right(t)} of ${t.length} (${pct(right(t) / t.length)})` : '—'}</dd>];
+            })}
             <dt>Avg win</dt><dd className="pos">{pct(avgWinPct(rs))}</dd>
             <dt>Avg loss</dt><dd className="neg">{pct(avgLossPct(rs))}</dd>
             <dt>Avg R:R</dt><dd>{num(avgRR(rs))}</dd>

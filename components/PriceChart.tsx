@@ -21,7 +21,7 @@ const BASE = 1_000_000_000;
 export function dayLabel(t: number) {
   const rel = Math.floor((t - BASE) / 86400);
   const min = Math.round((t - BASE - rel * 86400) / 60);
-  return { day: rel === 0 ? 'Day 0' : `Day ${rel}`, hhmm: `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`, min };
+  return { day: rel === 0 ? 'Day 0' : `Day ${rel > 0 ? '+' : ''}${rel}`, hhmm: `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`, min };
 }
 
 function fmtVol(v: number) {

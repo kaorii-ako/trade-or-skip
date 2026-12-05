@@ -24,6 +24,8 @@ export type Rec = {
   longR: number | null;
   shortRet: number;
   shortR: number | null;
+  session?: string; // play session id
+  token?: string; // lets the review fetch what happened next
 };
 
 const KEY = 'tos.history.v1';
@@ -45,7 +47,7 @@ export function save(recs: Rec[]) {
 }
 
 const COLS: (keyof Rec)[] = ['at', 'mode', 'decision', 'market', 'symbol', 'name', 'date', 'open', 'high', 'low', 'close', 'entry', 'exit', 'stopLong', 'stopShort',
-  'ret', 'r', 'longRet', 'longR', 'shortRet', 'shortR'];
+  'ret', 'r', 'longRet', 'longR', 'shortRet', 'shortR', 'session'];
 
 export function toCSV(recs: Rec[]): string {
   const cell = (v: unknown) => {

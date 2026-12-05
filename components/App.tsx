@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PriceChart, { C, Candle, Level, Line, Marker, SMA_COLORS } from './PriceChart';
 import Stats from './Stats';
+import Review from './Review';
 import { Decision, Rec, load, save } from '@/lib/history';
 
 type MarketChoice = 'US' | 'TH' | 'BOTH';
@@ -19,6 +20,9 @@ type Reveal = {
 };
 
 const SETTINGS_KEY = 'tos.settings.v1';
+const SESSION_KEY = 'tos.session.v1';
+type Session = { id: string; len: 0 | 10 | 20 }; // len 0 = play until "End session"
+const newSession = (len: Session['len']): Session => ({ id: crypto.randomUUID(), len });
 
 async function fetchChallenge(market: MarketChoice, earnings: boolean, mode: 1 | 2): Promise<Challenge> {
   const r = await fetch('/api/challenge', { method: 'POST', body: JSON.stringify({ market, earnings, mode }) });
@@ -44,6 +48,8 @@ export default function App({ alpaca }: { alpaca: boolean }) {
   const [showLevels, setShowLevels] = useState(true);
   const [showISma, setShowISma] = useState(true);
   const [rvColors, setRvColors] = useState(false);
+  const [sess, setSess] = useState<Session | null>(null);
+  const [reviewing, setReviewing] = useState<Rec[] | null>(null);
   const next = useRef<Promise<Challenge> | null>(null);
 
   useEffect(() => {
@@ -55,11 +61,21 @@ export default function App({ alpaca }: { alpaca: boolean }) {
       if (typeof s.showStats === 'boolean') setShowStats(s.showStats);
       if (s.mode === 2) setMode(2);
     } catch {}
+    let ss: Session | null = null;
+    try { ss = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch {}
+    setSess(ss?.id && [0, 10, 20].includes(ss.len) ? ss : newSession(0));
     setReady(true);
   }, []);
   useEffect(() => {
     if (ready) try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ market, earnings, showStats, mode })); } catch {}
   }, [market, earnings, showStats, mode, ready]);
+  useEffect(() => {
+    if (sess) try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch {}
+  }, [sess]);
+
+  const sessRecs = useMemo(() => recs.filter((x) => sess && x.session === sess.id), [recs, sess]);
+  const sessDone = !!sess?.len && sessRecs.length >= sess.len;
+  const endSession = useCallback(() => { if (sessRecs.length) setReviewing(sessRecs); }, [sessRecs]);
 
   const earningsOn = earnings && market !== 'TH';
 
@@ -103,6 +119,7 @@ export default function App({ alpaca }: { alpaca: boolean }) {
         entry: j.entry, exit: j.exit, stopLong: j.stops.long, stopShort: j.stops.short,
         ret: d === 'skip' ? null : o[d].ret, r: d === 'skip' ? null : o[d].r,
         longRet: o.long.ret, longR: o.long.r, shortRet: o.short.ret, shortR: o.short.r,
+        session: sess?.id, token: ch.token,
       };
       setRecs((prev) => { const n = [...prev, rec]; save(n); return n; });
       next.current = fetchChallenge(market, earningsOn, mode); // warm up the next chart while reading the result
@@ -113,10 +130,11 @@ export default function App({ alpaca }: { alpaca: boolean }) {
     } finally {
       setBusy(false);
     }
-  }, [ch, decision, busy, market, earningsOn, mode]);
+  }, [ch, decision, busy, market, earningsOn, mode, sess]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (reviewing) return;
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input,textarea,select')) return;
       const k = e.key.toLowerCase();
       if (!rev) {
@@ -125,12 +143,18 @@ export default function App({ alpaca }: { alpaca: boolean }) {
         else if (k === 'k') decide('skip');
       } else if ((k === 'n' || k === 'enter') && !busy) {
         e.preventDefault();
-        loadNext();
+        if (sessDone) endSession(); else loadNext();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [rev, busy, decide, loadNext]);
+  }, [rev, busy, decide, loadNext, reviewing, sessDone, endSession]);
+
+  const closeReview = useCallback(() => {
+    setReviewing(null);
+    setSess((s) => newSession(s?.len ?? 0));
+    if (rev) loadNext(); // the last decided chart belongs to the old session
+  }, [rev, loadNext]);
 
   const chart = rev?.chart ?? ch?.chart;
 
@@ -187,6 +211,16 @@ export default function App({ alpaca }: { alpaca: boolean }) {
             {market !== 'TH' && !alpaca ? ' Yahoo has no extended-hours volume.' : ''}
           </p>
         )}
+        <div className="session">
+          <div className="seg" role="radiogroup" aria-label="Session length">
+            {([0, 10, 20] as const).map((n) => (
+              <button key={n} role="radio" aria-checked={sess?.len === n} onClick={() => setSess((s) => ({ id: s?.id ?? crypto.randomUUID(), len: n }))}
+                title={n ? `Review opens after ${n} charts` : 'Play until you press End session'}>{n || '∞'}</button>
+            ))}
+          </div>
+          <span>{sessRecs.length}{sess?.len ? `/${sess.len}` : ''}</span>
+          <button className="btn" onClick={endSession} disabled={!sessRecs.length}>End session</button>
+        </div>
         <button className="btn ghost" aria-pressed={showStats} onClick={() => setShowStats((s) => !s)}>
           Stats{recs.length ? ` · ${recs.filter((r) => r.decision !== 'skip').length}` : ''}
         </button>
@@ -264,11 +298,14 @@ export default function App({ alpaca }: { alpaca: boolean }) {
                 </span>
               )}
             </div>
-            <button className="btn primary" onClick={loadNext} disabled={busy}>Next chart <kbd>N</kbd></button>
+            {sessDone
+              ? <button className="btn primary" onClick={endSession}>See review <kbd>N</kbd></button>
+              : <button className="btn primary" onClick={loadNext} disabled={busy}>Next chart <kbd>N</kbd></button>}
           </>
         )}
       </footer>
 
+      {reviewing && <Review recs={reviewing} onClose={closeReview} />}
       {showStats && <Stats recs={recs} onClear={() => { save([]); setRecs([]); }} />}
     </div>
   );
