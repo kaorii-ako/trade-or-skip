@@ -33,10 +33,10 @@ function fmtVol(v: number) {
 
 function volColor(c: Candle, byRv: boolean) {
   const up = c.close >= c.open;
-  if (!byRv) return up ? 'rgba(38,166,154,0.45)' : 'rgba(239,83,80,0.45)';
+  if (!byRv) return up ? 'rgba(41,121,255,0.6)' : 'rgba(194,24,91,0.6)';
   const rv = c.rv ?? 0;
   const a = rv >= 2 ? 0.95 : rv >= 1.2 ? 0.7 : rv >= 0.8 ? 0.4 : 0.18;
-  return up ? `rgba(38,166,154,${a})` : `rgba(239,83,80,${a})`;
+  return up ? `rgba(41,121,255,${a})` : `rgba(194,24,91,${a})`;
 }
 
 export type Toggle = { key: string; label: string; on: boolean };
