@@ -75,7 +75,7 @@ const withDate = (bars: Bar[], m: Market): Daily[] => bars.map((b) => ({ ...b, d
 
 /**
  * All data for a symbol around a target date.
- * Yahoo: ~2 years of daily + the last 59 days of 5m (one cached fetch each per symbol).
+ * Daily: TradingView ~4 years (Yahoo 2 years as fallback). 5m: TradingView for TH (~4 months), Yahoo 59 days for US (one cached fetch each per symbol).
  * Alpaca: daily from ~15 months before `around` to 2 weeks after, and 5m for the given range.
  */
 export function yahooSeries(market: Market, symbol: string): Promise<Series> {
@@ -84,11 +84,15 @@ export function yahooSeries(market: Market, symbol: string): Promise<Series> {
   return cached(`y:${ysym}:${now}`, async () => {
     const yahoo5m = () => yahoo(ysym, '5m', now - YAHOO_INTRADAY_DAYS * day, now).then((x) => x.bars);
     // Thai 5m: TradingView keeps ~4 months vs Yahoo's 60 days, so Day 0 can go further back.
+    const yahooDaily = () => yahoo(ysym, '1d', now - 730 * day, now - day / 2).then((x) => x.bars);
+    // Daily: TradingView gives ~4 years in one call (enough for 180 visible bars + SMA200); Yahoo as fallback.
     const [d, intraday] = await Promise.all([
-      yahoo(ysym, '1d', now - 730 * day, now - day / 2), // exclude a partial "today"
+      tradingView(market === 'TH' ? `SET:${symbol}` : symbol, '1D', 1000)
+        .then((b) => b.filter((x) => x.t < now - day / 2)) // exclude a partial "today"
+        .catch((e) => (console.warn('tv daily:', e.message), yahooDaily())),
       market === 'TH' ? tradingView(`SET:${symbol}`, '5').catch((e) => (console.warn('tv:', e.message), yahoo5m())) : yahoo5m(),
     ]);
-    return { daily: withDate(d.bars, market), intraday: intraday.filter((b) => b.t < now - 1800), name: d.name };
+    return { daily: withDate(d, market), intraday: intraday.filter((b) => b.t < now - 1800) };
   });
 }
 
@@ -126,7 +130,7 @@ export function tradingView(symbol: string, resolution: string, count = 20000): 
 
 export function alpacaDaily(symbol: string, around: string, ahead = 20): Promise<Daily[]> {
   const t = Date.parse(around) / 1000;
-  const start = new Date((t - 470 * day) * 1000).toISOString().slice(0, 10);
+  const start = new Date((t - 650 * day) * 1000).toISOString().slice(0, 10);
   const end = new Date((t + ahead * day) * 1000).toISOString().slice(0, 10);
   return cached(`ad:${symbol}:${around}:${ahead}`, async () => withDate(await alpacaBars(symbol, '1Day', start, end), 'US'));
 }

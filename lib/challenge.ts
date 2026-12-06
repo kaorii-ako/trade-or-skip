@@ -14,7 +14,7 @@ export type Settings = { market: MarketChoice; earnings: boolean; mode: Mode };
 type Pick = { m: Market; s: string; d: string; v?: Mode };
 
 const PERIODS = [10, 20, 50, 200] as const;
-const VISIBLE_DAILY = 63; // ~3 months
+const VISIBLE_DAILY = 180; // trading days shown before Day 0
 const VISIBLE_SESSIONS = 3;
 const REG_SLOTS: Record<Market, number> = { US: 39, TH: 28 };
 const OPEN_MIN: Record<Market, number> = { US: 570, TH: 600 };
@@ -100,7 +100,7 @@ async function tryOnce(m: Market, earningsOnly: boolean, minThValue: number): Pr
 
   if (alpaca) {
     let s: string, d: string;
-    const lo = Date.parse(ALPACA_START) + 430 * 864e5; // leave room for 300 trading days of history
+    const lo = Date.parse(ALPACA_START) + 620 * 864e5; // leave room for 400 trading days of history
     const hi = Date.now() - 864e5;
     if (earningsOnly) {
       const all = Object.entries(EARNINGS).flatMap(([sym, ts]) =>
